@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Dashboard</title>
+<style>
+:root {
+  --primary: #2575fc;
+  --secondary: #6a11cb;
+  --bg: #f5f7fa;
+  --card-bg: rgba(255,255,255,0.8);
+  --text: #111;
+}
+body {margin:0;font-family:Arial,sans-serif;display:flex;background:var(--bg);}
+.sidebar {width:250px;background:linear-gradient(180deg,var(--primary),var(--secondary));color:#fff;display:flex;flex-direction:column;padding:2rem;transition:0.3s;min-height:100vh;}
+.sidebar.collapsed {width:70px;}
+.sidebar a {color:#fff;text-decoration:none;padding:0.8rem;border-radius:0.3rem;margin:0.2rem 0;display:flex;align-items:center;gap:0.5rem;transition:0.3s;}
+.sidebar a:hover {background:rgba(255,255,255,0.2);}
+.topbar {height:60px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+.main {flex:1;padding:2rem;margin-left:250px;transition:0.3s;}
+.card {background:var(--card-bg);padding:1.5rem;border-radius:1rem;margin-bottom:1rem;box-shadow:0 4px 10px rgba(0,0,0,0.1);transition:0.3s;backdrop-filter:blur(10px);}
+.card:hover {transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,0.15);}
+button {padding:0.5rem 1rem;border:none;border-radius:0.5rem;background:var(--primary);color:#fff;cursor:pointer;transition:0.3s;margin-top:0.5rem;}
+button:hover {background:var(--secondary);}
+.hidden {display:none;}
+.progress-container {background:#ddd;border-radius:0.5rem;height:10px;margin-top:0.5rem;}
+.progress-bar {height:10px;border-radius:0.5rem;width:0%;background:var(--primary);transition:width 0.6s;}
+.search-bar {margin-bottom:1rem;padding:0.5rem;width:100%;border-radius:0.5rem;border:1px solid #ccc;}
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <a href="#" onclick="showTab('coursesTab')">📚 Courses</a>
+  <a href="#" onclick="showTab('profileTab')">👤 Profile</a>
+  <a href="#" onclick="logout()">🚪 Logout</a>
+  <button onclick="toggleSidebar()">☰</button>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>Welcome, <span id="usernameDisplay">User</span></div>
+    <div>🔔 <span id="notifCount">0</span></div>
+  </div>
+
+  <!-- Courses Tab -->
+  <div id="coursesTab" class="tab">
+    <h2>My Courses</h2>
+    <input type="text" id="searchCourse" class="search-bar" placeholder="Search courses..." onkeyup="filterCourses()">
+    <div id="coursesContainer"></div>
+  </div>
+
+  <!-- Profile Tab -->
+  <div id="profileTab" class="tab hidden">
+    <h2>Profile</h2>
+    <p><b>Name:</b></p>
+    <input type="text" id="profileName">
+    <p><b>Password:</b></p>
+    <input type="password" id="profilePass">
+    <button onclick="updateProfile()">Update Profile</button>
+    <h3 style="margin-top:1rem;">Stats</h3>
+    <p>Total Courses: <span id="totalCourses">0</span></p>
+    <p>Completed Courses: <span id="completedCourses">0</span></p>
+  </div>
+</div>
+
+<script>
+// Users and courses
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let currentUser = users.find(u => !u.admin && u.allowed) || {name:"Guest",email:"guest@example.com",courses:[],completed:[]};
+let globalCourses = JSON.parse(localStorage.getItem("courses")) || [
+  {title:"HTML",desc:"Learn structure"},
+  {title:"CSS",desc:"Style beautifully"},
+  {title:"JavaScript",desc:"Add interactivity"}
+];
+
+// Sidebar toggle
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("collapsed");}
+
+// Tabs
+function showTab(tabId){document.querySelectorAll('.tab').forEach(t=>t.classList.add('hidden'));document.getElementById(tabId).classList.remove('hidden');}
+
+// Render Dashboard
+function renderDashboard(){
+  document.getElementById("usernameDisplay").innerText = currentUser.name;
+  let container = document.getElementById("coursesContainer");
+  container.innerHTML = "";
+  let userCourses = currentUser.courses.length?currentUser.courses:globalCourses.map(c=>c.title);
+  userCourses.forEach((title,i)=>{
+    let c = globalCourses.find(gc=>gc.title===title) || {title,desc:""};
+    let completed = currentUser.completed?.includes(title) || false;
+    container.innerHTML += `<div class="card">
+      <h3>${c.title}</h3>
+      <p>${c.desc}</p>
+      <div class="progress-container"><div class="progress-bar" style="width:${completed?100:0}%"></div></div>
+      <button onclick="toggleComplete('${c.title}')">${completed?'Mark Incomplete':'Mark Complete'}</button>
+      <button style="background:#e74c3c" onclick="removeCourse('${c.title}')">Remove Course</button>
+    </div>`;
+  });
+  updateStats();
+}
+
+// Remove course for user
+function removeCourse(title){
+  currentUser.courses = currentUser.courses.filter(c=>c!==title);
+  currentUser.completed = currentUser.completed?.filter(c=>c!==title);
+  saveCurrentUser();
+  renderDashboard();
+}
+
+// Toggle completion
+function toggleComplete(title){
+  if(!currentUser.completed) currentUser.completed=[];
+  if(currentUser.completed.includes(title)){
+    currentUser.completed = currentUser.completed.filter(c=>c!==title);
+  }else{
+    currentUser.completed.push(title);
+  }
+  saveCurrentUser();
+  renderDashboard();
+}
+
+// Save current user
+function saveCurrentUser(){
+  let idx = users.findIndex(u=>u.email===currentUser.email);
+  if(idx>=0){users[idx]=currentUser; localStorage.setItem("users",JSON.stringify(users));}
+}
+
+// Update profile
+function updateProfile(){
+  let name=document.getElementById("profileName").value.trim();
+  let pass=document.getElementById("profilePass").value.trim();
+  if(name) currentUser.name=name;
+  if(pass) currentUser.pass=pass;
+  saveCurrentUser(); alert("Profile updated!"); renderDashboard();
+}
+
+// Filter courses
+function filterCourses(){
+  let query = document.getElementById("searchCourse").value.toLowerCase();
+  let cards = document.getElementById("coursesContainer").children;
+  for(let card of cards){
+    let title = card.querySelector("h3").innerText.toLowerCase();
+    card.style.display = title.includes(query)?"block":"none";
+  }
+}
+
+// Update stats
+function updateStats(){
+  document.getElementById("totalCourses").innerText = currentUser.courses.length || globalCourses.length;
+  document.getElementById("completedCourses").innerText = currentUser.completed?.length || 0;
+}
+
+// Logout
+function logout(){location.href="auth.html";}
+
+// Initialize
+document.getElementById("profileName").value=currentUser.name;
+renderDashboard();
+</script>
+</body>
+</html>

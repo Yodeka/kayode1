@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register / Login</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fa;display:flex;justify-content:center;align-items:center;height:100vh;}
+.container{background:#fff;padding:2rem;border-radius:1rem;box-shadow:0 0 20px rgba(0,0,0,0.2);width:350px;}
+h2{text-align:center;margin-bottom:1rem;color:#2575fc;}
+input{width:100%;padding:0.8rem;margin:0.5rem 0;border-radius:0.5rem;border:1px solid #ccc;}
+button{width:100%;padding:0.8rem;margin-top:1rem;border:none;border-radius:0.5rem;background:#2575fc;color:#fff;font-weight:bold;cursor:pointer;transition:0.3s;}
+button:hover{background:#6a11cb;}
+.toggle-text{text-align:center;margin-top:1rem;cursor:pointer;color:#2575fc;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="register">
+    <h2>Register</h2>
+    <input type="text" id="regName" placeholder="Full Name">
+    <input type="email" id="regEmail" placeholder="Email">
+    <input type="password" id="regPass" placeholder="Password">
+    <button onclick="register()">Register</button>
+    <p class="toggle-text" onclick="toggleForm()">Already have an account? Login</p>
+  </div>
+  <div id="login" class="hidden">
+    <h2>Login</h2>
+    <input type="email" id="logEmail" placeholder="Email">
+    <input type="password" id="logPass" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p class="toggle-text" onclick="toggleForm()">Don't have an account? Register</p>
+  </div>
+</div>
+<script>
+let users=JSON.parse(localStorage.getItem("users"))||[];
+let currentUser=null;
+function toggleForm(){document.getElementById('register').classList.toggle('hidden');document.getElementById('login').classList.toggle('hidden');}
+function saveUsers(){localStorage.setItem("users",JSON.stringify(users));}
+function register(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value.trim();
+  if(!name||!email||!pass){alert("Fill all fields");return;}
+  if(users.find(u=>u.email===email)){alert("Email exists");return;}
+  users.push({name,email,pass,allowed:true,admin:false});
+  saveUsers(); alert("Registered! Please login."); toggleForm();
+}
+function login(){
+  const email=document.getElementById('logEmail').value.trim();
+  const pass=document.getElementById('logPass').value.trim();
+  const user=users.find(u=>u.email===email && u.pass===pass);
+  if(!user){alert("Invalid credentials");return;}
+  if(!user.allowed){alert("Blocked by admin");return;}
+  currentUser=user;
+  if(user.admin){location.href="admin.html";} else {location.href="dashboard.html";}
+}
+</script>
+</body>
+</html>

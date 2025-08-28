@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeBoot Camp Futuristic</title>
+<style>
+/* ---- Variables ---- */
+:root{
+  --primary:#0ff;
+  --secondary:#ff3c79;
+  --bg:#0f0f1a;
+  --text:#f0f0f0;
+  --card-bg:rgba(255,255,255,0.05);
+  --hover:rgba(0,255,255,0.2);
+}
+body{
+  margin:0; font-family:'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--text);
+  overflow-x:hidden; transition:0.5s;
+}
+a{text-decoration:none;color:inherit;}
+h1,h2,h3,h4,h5,h6{margin:0;}
+button{cursor:pointer;border:none;border-radius:0.5rem;transition:0.3s;}
+input,textarea{border:none;border-radius:0.5rem;padding:0.8rem;width:100%; margin:0.5rem 0;background:rgba(255,255,255,0.05);color:#fff;}
+input:focus,textarea:focus{outline:1px solid var(--primary);}
+
+/* ---- Particle Background ---- */
+#particles{
+  position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1;
+}
+
+/* ---- Hero Section ---- */
+#landing{
+  height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  text-align:center; overflow:hidden;
+}
+#landing h1{font-size:3rem; margin-bottom:1rem; text-shadow:0 0 15px var(--primary);}
+#landing p{font-size:1.3rem; margin-bottom:2rem; color:#ccc;}
+#landing button{
+  padding:1rem 2rem; background:var(--primary); color:#000;
+  font-weight:bold; box-shadow:0 0 15px var(--primary); border-radius:1rem;
+  transition:0.4s;
+}
+#landing button:hover{transform:scale(1.05); box-shadow:0 0 25px var(--primary);}
+
+/* ---- Courses Section ---- */
+#courses{padding:4rem 2rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:2rem;}
+.course-card{
+  background:var(--card-bg); padding:2rem; border-radius:1rem; text-align:center;
+  transition:0.4s; box-shadow:0 0 10px rgba(0,255,255,0.2); backdrop-filter:blur(10px);
+}
+.course-card:hover{transform:scale(1.05) rotateX(5deg); box-shadow:0 0 20px var(--primary);}
+.course-card h3{margin-bottom:0.5rem; color:var(--primary);}
+.course-card p{color:#ccc;}
+
+/* ---- Form Section ---- */
+.form-container{
+  max-width:400px; margin:2rem auto; background:rgba(255,255,255,0.05);
+  padding:2rem; border-radius:1rem; box-shadow:0 0 20px rgba(0,255,255,0.2);
+  backdrop-filter:blur(10px);
+}
+.form-container h2{text-align:center;margin-bottom:1rem;color:var(--primary);}
+.form-container button{width:100%; background:var(--primary); color:#000; font-weight:bold; padding:0.8rem;}
+.form-container button:hover{box-shadow:0 0 15px var(--primary); transform:scale(1.05);}
+
+/* ---- Dashboard/Admin ---- */
+.hidden{display:none;}
+#dashboard,#admin{padding:2rem;}
+.sidebar{
+  position:fixed; left:0; top:0; height:100%; width:220px; background:#111;
+  display:flex; flex-direction:column; padding:2rem 1rem; gap:1rem;
+}
+.sidebar a{
+  color:#fff; padding:0.8rem 0; display:flex; align-items:center; gap:0.5rem;
+  border-radius:0.5rem; transition:0.3s;
+}
+.sidebar a:hover{background:var(--hover);}
+.main{margin-left:240px; padding:2rem;}
+.tab{display:none;}
+.tab.active{display:block;}
+.card{
+  background:var(--card-bg); padding:1.5rem; border-radius:1rem; margin-bottom:1rem;
+  box-shadow:0 0 15px var(--primary); backdrop-filter:blur(10px); transition:0.4s;
+}
+.card:hover{transform:scale(1.03);}
+
+/* ---- Buttons ---- */
+.button-glow{
+  background:var(--primary); color:#000; padding:0.5rem 1rem; border-radius:0.5rem;
+  margin-left:0.5rem; cursor:pointer; transition:0.3s;
+}
+.button-glow:hover{box-shadow:0 0 15px var(--primary); transform:scale(1.05);}
+
+/* ---- Modal ---- */
+.modal{
+  position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7);
+  display:flex; justify-content:center; align-items:center; opacity:0; pointer-events:none; transition:0.3s;
+}
+.modal.active{opacity:1; pointer-events:auto;}
+.modal-content{
+  background:#222; padding:2rem; border-radius:1rem; width:300px;
+  backdrop-filter:blur(10px);
+}
+.modal-content input{margin-bottom:1rem;}
+.modal-content button{margin-top:1rem;}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<!-- Landing -->
+<section id="landing">
+  <h1>🚀 CodeBoot Camp</h1>
+  <p>Master HTML, CSS & JavaScript with our futuristic platform</p>
+  <button onclick="location.href='auth.html'">Register Now</button>
+</section>
+
+<!-- Registration/Login -->
+<section id="register" class="form-container hidden">
+  <h2>Register</h2>
+  <input type="text" id="regName" placeholder="Full Name">
+  <input type="email" id="regEmail" placeholder="Email">
+  <input type="password" id="regPass" placeholder="Password">
+  <button onclick="register()">Register</button>
+  <p style="text-align:center;margin-top:1rem;cursor:pointer;" onclick="toggleForm()">Already have an account? Login</p>
+</section>
+
+<section id="login" class="form-container hidden">
+  <h2>Login</h2>
+  <input type="email" id="logEmail" placeholder="Email">
+  <input type="password" id="logPass" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p style="text-align:center;margin-top:1rem;cursor:pointer;" onclick="toggleForm()">Don't have an account? Register</p>
+</section>
+
+<!-- Dashboard -->
+<section id="dashboard" class="hidden">
+  <div class="sidebar">
+    <a href="#" onclick="switchTab('dashCourses')">📚 Courses</a>
+    <a href="#" onclick="switchTab('dashProfile')">👤 Profile</a>
+    <a href="#" onclick="switchTab('dashSettings')">⚙ Settings</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+  <div class="main">
+    <div id="dashCourses" class="tab active"></div>
+    <div id="dashProfile" class="tab"></div>
+    <div id="dashSettings" class="tab"></div>
+  </div>
+</section>
+
+<!-- Admin -->
+<section id="admin" class="hidden">
+  <div class="sidebar">
+    <a href="#" onclick="switchTab('adminCourses')">📚 Courses</a>
+    <a href="#" onclick="switchTab('adminUsers')">👥 Users</a>
+    <a href="#" onclick="logout()">🚪 Logout</a>
+  </div>
+  <div class="main">
+    <div id="adminCourses" class="tab active"></div>
+    <div id="adminUsers" class="tab"></div>
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h3>Add Course</h3>
+    <input type="text" id="newCourseTitle" placeholder="Course Title">
+    <input type="text" id="newCourseDesc" placeholder="Course Description">
+    <button onclick="addCourse()">Add</button>
+    <button onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+/* --- Particle Background --- */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let w=canvas.width=window.innerWidth;
+let h=canvas.height=window.innerHeight;
+let particles=[];
+for(let i=0;i<100;i++){
+  particles.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+1,dx:(Math.random()-0.5)*1,dy:(Math.random()-0.5)*1});
+}
+function animate(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(0,255,255,0.7)";
+    ctx.fill();
+    p.x+=p.dx; p.y+=p.dy;
+    if(p.x<0||p.x>w)p.dx*=-1;
+    if(p.y<0||p.y>h)p.dy*=-1;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener('resize',()=>{w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight;});
+
+/* --- User/Course Logic --- */
+let users=JSON.parse(localStorage.getItem("users"))||[];
+let courses=JSON.parse(localStorage.getItem("courses"))||[
+  {title:"HTML",desc:"Build web structure"},
+  {title:"CSS",desc:"Style beautifully"},
+  {title:"JavaScript",desc:"Add interactivity"}
+];
+let currentUser=null; let isAdmin=false;
+function showSection(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function toggleForm(){document.getElementById('register').classList.toggle('hidden');document.getElementById('login').classList.toggle('hidden');}
+function saveUsers(){localStorage.setItem("users",JSON.stringify(users));}
+function saveCourses(){localStorage.setItem("courses",JSON.stringify(courses));}
+
+function register(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value.trim();
+  if(!name||!email||!pass){alert("Fill all fields"); return;}
+  if(users.find(u=>u.email===email)){alert("Email exists"); return;}
+  users.push({name,email,pass,allowed:true,admin:false});
+  saveUsers(); alert("Registered! Now login"); toggleForm();
+}
+
+function login(){
+  const email=document.getElementById('logEmail').value.trim();
+  const pass=document.getElementById('logPass').value.trim();
+  const user=users.find(u=>u.email===email && u.pass===pass);
+  if(!user){alert("Invalid"); return;}
+  if(!user.allowed){alert("Blocked by admin"); return;}
+  currentUser=user; isAdmin=user.admin;
+  showSection(isAdmin?'admin':'dashboard'); renderDashboard(); renderAdmin();
+}
+function logout(){currentUser=null; showSection('landing');}
+
+function switchTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+/* --- Dashboard --- */
+function renderDashboard(){
+  if(!currentUser) return;
+  const coursesDiv=document.getElementById('dashCourses'); coursesDiv.innerHTML="<h2>My Courses</h2>";
+  courses.forEach(c=>{coursesDiv.innerHTML+=`<div class="card"><h3>${c.title}</h3><p>${c.desc}</p></div>`;});
+  const profileDiv=document.getElementById('dashProfile');
+  profileDiv.innerHTML=`<h2>Profile</h2><p><b>Name:</b> ${currentUser.name}</p><p><b>Email:</b> ${currentUser.email}</p><input type="password" id="newPass" placeholder="New Password"><button onclick="updatePassword()">Update Password</button>`;
+  const settingsDiv=document.getElementById('dashSettings');
+  settingsDiv.innerHTML=`<h2>Settings</h2><button onclick="toggleTheme()">Toggle Dark/Light</button>`;
+}
+function updatePassword(){
+  const p=document.getElementById('newPass').value.trim();
+  if(!p){alert("Enter password"); return;}
+  let u=users.find(u=>u.email===currentUser.email); u.pass=p; saveUsers(); alert("Updated"); document.getElementById('newPass').value="";
+}
+
+/* --- Theme --- */

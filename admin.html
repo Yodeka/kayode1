@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;display:flex;background:#f5f7fa;}
+.sidebar{width:200px;background:#2575fc;color:#fff;height:100vh;padding:2rem;display:flex;flex-direction:column;gap:1rem;}
+.sidebar a{color:#fff;text-decoration:none;cursor:pointer;padding:0.5rem;border-radius:0.3rem;transition:0.3s;}
+.sidebar a:hover{background:#6a11cb;}
+.main{flex:1;padding:2rem;}
+.card{background:#fff;padding:1rem;border-radius:0.5rem;box-shadow:0 0 10px rgba(0,0,0,0.2);margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;transition:0.3s;}
+.card:hover{transform:translateY(-5px);}
+button{padding:0.3rem 0.6rem;border:none;border-radius:0.5rem;background:#2575fc;color:#fff;cursor:pointer;transition:0.3s;}
+button:hover{background:#6a11cb;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <a onclick="showTab('adminCourses')">Courses</a>
+  <a onclick="showTab('adminUsers')">Users</a>
+  <a onclick="logout()">Logout</a>
+</div>
+<div class="main">
+  <div id="adminCourses" class="tab"><h2>Courses</h2><div id="coursesList"></div><button onclick="addCoursePrompt()">Add Course</button></div>
+  <div id="adminUsers" class="tab hidden"><h2>Users</h2><div id="usersList"></div></div>
+</div>
+
+<script>
+let users=JSON.parse(localStorage.getItem("users"))||[];
+let courses=JSON.parse(localStorage.getItem("courses"))||[
+  {title:"HTML",desc:"Learn structure"},{title:"CSS",desc:"Style beautifully"},{title:"JavaScript",desc:"Add interactivity"}
+];
+function saveUsers(){localStorage.setItem("users",JSON.stringify(users));}
+function saveCourses(){localStorage.setItem("courses",JSON.stringify(courses));}
+function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function logout(){location.href="auth.html";}
+
+// Courses management
+function renderCourses(){
+  const div=document.getElementById('coursesList'); div.innerHTML="";
+  courses.forEach((c,i)=>{div.innerHTML+=`<div class="card"><span>${c.title} - ${c.desc}</span>
+    <button onclick="removeCourse(${i})">Remove</button></div>`;});
+}
+function addCoursePrompt(){
+  const title=prompt("Course Title:");
+  if(!title) return;
+  const desc=prompt("Course Description:")||"";
+  courses.push({title,desc}); saveCourses(); renderCourses();
+}
+function removeCourse(i){
+  courses.splice(i,1); saveCourses(); renderCourses();
+  // Also remove from all users
+  users.forEach(u=>{if(u.courses) u.courses=u.courses.filter(c=>c!==courses[i]?.title); if(u.completed) u.completed=u.completed.filter(c=>c!==courses[i]?.title);});
+  saveUsers();
+}
+
+// Users management
+function renderUsers(){
+  const div=document.getElementById('usersList'); div.innerHTML="";
+  users.forEach((u,i)=>{
+    if(!u.admin){
+      let userCourses = u.courses.length ? u.courses.join(", ") : courses.map(c=>c.title).join(", ");
+      div.innerHTML+=`<div class="card">
+        <span>${u.name} (${u.email}) - Courses: [${userCourses}] - ${u.allowed?'Allowed':'Blocked'}</span>
+        <button onclick="toggleUser(${i})">${u.allowed?'Block':'Allow'}</button>
+        <button onclick="addCourseToUser(${i})">Add Course</button>
+        <button onclick="removeCourseFromUser(${i})">Remove Course</button>
+      </div>`;
+    }
+  });
+}
+function toggleUser(i){users[i].allowed=!users[i].allowed; saveUsers(); renderUsers();}
+function addCourseToUser(i){
+  const title = prompt("Course title to add:");
+  if(!title) return;
+  if(!users[i].courses) users[i].courses=[];
+  if(!users[i].courses.includes(title)) users[i].courses.push(title);
+  saveUsers(); renderUsers();
+}
+function removeCourseFromUser(i){
+  if(!users[i].courses || users[i].courses.length===0){alert("User has no courses."); return;}
+  const title = prompt("Course title to remove:");
+  if(!title || !users[i].courses.includes(title)) {alert("Invalid course."); return;}
+  users[i].courses = users[i].courses.filter(c=>c!==title);
+  if(users[i].completed) users[i].completed = users[i].completed.filter(c=>c!==title);
+  saveUsers(); renderUsers();
+}
+
+renderCourses(); renderUsers();
+</script>
+</body>
+</html>
